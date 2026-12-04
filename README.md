@@ -34,6 +34,16 @@ Open http://localhost:5173 and log in.
 
 The database ships pre-populated with all lecture slides. The default account has admin privileges.
 
+## PDFs
+
+Every deck is also available as a PDF in [`pdf/`](pdf/), one page per slide. To regenerate them after editing slides:
+
+```bash
+cd rzpresentor
+npm run build && npm start   # Terminal 1
+npm run export:pdf           # Terminal 2
+```
+
 ### Docker
 
 ```bash
@@ -48,11 +58,12 @@ Access at http://localhost:3000
 
 ```
 images/        # Slide images and pre-rendered mermaid SVGs
+pdf/           # PDF export of every deck
 rzpresentor/   # Web application (Node.js + React)
   data/        # SQLite database with all slides
   server/      # Express backend
   src/         # React frontend
-  scripts/     # Mermaid renderer
+  scripts/     # Mermaid renderer, PDF export
 ```
 
 ## License

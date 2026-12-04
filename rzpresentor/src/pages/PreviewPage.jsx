@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { parsePresentation } from '../lib/slideParser';
-import useMermaid from '../lib/useMermaid';
+import SlideFrame, { SLIDE_WIDTH, SLIDE_HEIGHT } from '../components/slide/SlideFrame';
 import 'katex/dist/katex.min.css';
 
 export default function PreviewPage() {
@@ -46,7 +46,6 @@ export default function PreviewPage() {
   }, [goNext, goPrev]);
 
   const slide = slides[current];
-  const slideHtml = useMermaid(slide?.html);
 
   return (
     <div style={{
@@ -59,24 +58,17 @@ export default function PreviewPage() {
         flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center',
       }}>
         {slide ? (
-          <div style={{
-            width: 960, height: 540,
-            transform: `scale(${Math.min(window.innerWidth / 960, (window.innerHeight - 40) / 540)})`,
-            transformOrigin: 'center center',
-            position: 'relative',
-          }}>
-            <div
-              className={`slide slide-style-${settings.style || 'modern'}`}
-              style={{ borderRadius: 'var(--radius)', boxShadow: '0 4px 20px rgba(0,0,0,0.15)' }}
-              dangerouslySetInnerHTML={{ __html: slideHtml }}
-            />
-            {(settings.pageNumbers === true || settings.pageNumbers === 'true') && (
-              <div className="slide-footer">
-                <span>{settings.footer || ''}</span>
-                <span>{current + 1} / {slides.length}</span>
-              </div>
-            )}
-          </div>
+          <SlideFrame
+            html={slide.html}
+            settings={settings}
+            index={current}
+            total={slides.length}
+            style={{
+              transform: `scale(${Math.min(window.innerWidth / SLIDE_WIDTH, (window.innerHeight - 40) / SLIDE_HEIGHT)})`,
+              transformOrigin: 'center center',
+            }}
+            slideStyle={{ borderRadius: 'var(--radius)', boxShadow: '0 4px 20px rgba(0,0,0,0.15)' }}
+          />
         ) : (
           <div style={{ color: '#999', fontSize: '1.2rem' }}>
             Waiting for content from editor...

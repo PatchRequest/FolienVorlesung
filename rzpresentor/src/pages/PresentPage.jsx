@@ -2,8 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { parsePresentation } from '../lib/slideParser';
-import useAutoFit from '../lib/useAutoFit';
-import useMermaid from '../lib/useMermaid';
+import SlideFrame, { SLIDE_WIDTH, SLIDE_HEIGHT } from '../components/slide/SlideFrame';
 import 'katex/dist/katex.min.css';
 
 export default function PresentPage() {
@@ -85,9 +84,6 @@ export default function PresentPage() {
   };
 
   const slide = slides[current];
-  const rawHtml = getSlideHtml(slide);
-  const slideHtml = useMermaid(rawHtml);
-  const { ref: fitRef, fitStyle } = useAutoFit([slideHtml, settings.style]);
 
   if (!slide) return <div style={{ background: 'black', width: '100vw', height: '100vh' }} />;
 
@@ -101,25 +97,16 @@ export default function PresentPage() {
       onClick={goNext}
       onContextMenu={(e) => { e.preventDefault(); goPrev(); }}
     >
-      <div style={{
-        width: 960, height: 540,
-        transform: `scale(${Math.min(window.innerWidth / 960, window.innerHeight / 540)})`,
-        transformOrigin: 'center center',
-        position: 'relative',
-      }}>
-        <div
-          ref={fitRef}
-          className={`slide slide-style-${settings.style || 'modern'}`}
-          style={fitStyle}
-          dangerouslySetInnerHTML={{ __html: slideHtml }}
-        />
-        {(settings.pageNumbers === true || settings.pageNumbers === 'true') && (
-          <div className="slide-footer">
-            <span>{settings.footer || ''}</span>
-            <span>{current + 1} / {slides.length}</span>
-          </div>
-        )}
-      </div>
+      <SlideFrame
+        html={getSlideHtml(slide)}
+        settings={settings}
+        index={current}
+        total={slides.length}
+        style={{
+          transform: `scale(${Math.min(window.innerWidth / SLIDE_WIDTH, window.innerHeight / SLIDE_HEIGHT)})`,
+          transformOrigin: 'center center',
+        }}
+      />
     </div>
   );
 }

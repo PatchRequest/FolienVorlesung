@@ -10,7 +10,8 @@
     "dev": "vite",
     "build": "vite build",
     "start": "node server/index.js",
-    "dev:server": "node --watch server/index.js"
+    "dev:server": "node --watch server/index.js",
+    "export:pdf": "node scripts/export-pdf.js"
   },
   "keywords": [],
   "author": "",
@@ -47,6 +48,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.0.1",
+    "puppeteer": "^23.11.1",
     "vite": "^8.0.2"
   }
 }

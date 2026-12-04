@@ -118,6 +118,19 @@ node scripts/render-mermaid.js <slug>...  # specific presentations
 
 SVGs are written to the `images/` directory (sibling to this project by default, configurable via `IMAGES_DIR`).
 
+### PDF Export
+
+Public presentations can be exported to PDF, one page per slide. Every public presentation has a print view at `/print/<slug>`; print it from the browser, or export with headless Chrome:
+
+```bash
+npm run build && npm start        # the export prints the built frontend
+
+npm run export:pdf                # all public presentations
+npm run export:pdf -- <slug>...   # specific presentations
+```
+
+PDFs are written to `../pdf/<slug>.pdf`. Use `--out <dir>` for another directory and `--base-url <url>` for an instance that does not run on `http://localhost:3000`.
+
 ### User Management
 - First registered user becomes admin
 - **Admin panel:** reset passwords, lock/unlock accounts, disable registration

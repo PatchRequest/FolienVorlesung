@@ -1,3 +1,12 @@
+/* Fixed-size design space of one slide (see SlideFrame.jsx). Callers scale
+   the frame with a transform; the footer is positioned against it. */
+.slide-frame {
+  width: 960px;
+  height: 540px;
+  position: relative;
+  flex-shrink: 0;
+}
+
 /* Base slide styles */
 .slide {
   width: 100%;
@@ -23,9 +32,14 @@
 .slide li { margin-bottom: 0.4rem; line-height: 1.5; }
 .slide li > ul, .slide li > ol { margin-top: 0.25rem; }
 
+/* The height cap is an absolute length in the fixed 540px slide design space
+   (80% of it). A percentage does NOT work here: markdown-it wraps images in a
+   <p> whose height is auto, so a % resolves against an indefinite height and
+   is ignored. A percentage-wide image that is too tall for the slide could
+   then never be made to fit, however far the auto-fit scaler shrinks it. */
 .slide img {
   max-width: 100%;
-  max-height: 80%;
+  max-height: 432px;
   object-fit: contain;
   border-radius: var(--radius);
 }
@@ -166,19 +180,19 @@
 }
 
 /* Two-column layout */
+/* Columns keep their natural height: content that is too tall overflows the
+   slide, where the auto-fit scaler (useAutoFit) shrinks the whole slide.
+   Clipping it here instead would silently cut content off. */
 .slide-columns {
   display: flex;
   gap: 2rem;
   width: 100%;
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 auto;
   align-items: center;
 }
 .slide-col {
   flex: 1;
   min-width: 0;
-  max-height: 100%;
-  overflow: hidden;
 }
 .slide-col img {
   max-width: 100%;
@@ -187,12 +201,8 @@
   object-fit: contain;
 }
 
-/* Mermaid diagram images (pre-rendered SVGs).
-   The cap is an absolute length in the fixed 540px slide design space (the
-   outer scale() transform handles display sizing). A percentage max-height
-   does NOT work here: markdown-it wraps a lone image in a <p> whose height is
-   auto, so a % resolves against an indefinite height and is ignored — which
-   let tall diagrams render unclamped and clip under the footer. */
+/* Mermaid diagram images (pre-rendered SVGs): a tighter height cap than for
+   photos, as diagrams usually share the slide with text. */
 .slide img[src*="mermaid_"] {
   max-width: 100%;
   max-height: 380px;
@@ -200,6 +210,29 @@
   height: auto;
   border-radius: 0;
   object-fit: contain;
+}
+
+/* Print view (PrintPage.jsx): every slide is one page. The matching @page
+   size is set by the page itself, so it never applies to other routes. */
+.print-page {
+  break-inside: avoid;
+  overflow: hidden;
+  print-color-adjust: exact;
+}
+.print-page:not(:last-child) {
+  break-after: page;
+}
+/* A printed slide shows its final state: everything revealed, nothing moving. */
+.print-deck .fragment {
+  opacity: 1;
+  transition: none;
+}
+.print-deck .anim {
+  animation: none;
+}
+.print-deck .anim-typewriter {
+  width: auto;
+  border-right: none;
 }
 
 /* Public index page — Dracula-themed */

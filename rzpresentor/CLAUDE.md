@@ -22,14 +22,16 @@ server/           # Express backend (ESM)
   utils/          # validation + sanitization
 src/              # React frontend
   api/            # fetch wrapper
-  components/     # editor/, preview/, presenter/, common/
+  components/     # editor/, preview/, presenter/, slide/, common/
     editor/       # MarkdownEditor, EditorToolbar, ColorPicker, AngleDial, SettingsPanel, ViewToggle
-    preview/      # SlidePreview (auto-fit), SlideList (fixed-size thumbnails)
+    slide/        # SlideFrame: the one place a slide is rendered (fixed 960x540 frame, auto-fit, footer)
+    preview/      # SlidePreview (scaled SlideFrame), SlideList (fixed-size thumbnails)
     presenter/    # Timer, AnnotationCanvas (offscreen canvas for non-stacking marker)
     common/       # Layout, ProtectedRoute, Logo
   context/        # AuthContext
   lib/            # markdown/ (parser + 8 plugins), slideParser, useAutoFit hook, CSS
-  pages/          # Login, Register, Dashboard, Editor, Present, Presenter, Preview, Admin
+  pages/          # Login, Register, Dashboard, Editor, Present, Presenter, Preview, Admin, PublicIndex, PublicView, Print
+scripts/          # render-mermaid.js, export-pdf.js, convert-and-import.js
 public/           # fonts (Nunito Sans), logo.svg/logo.png (favicon + app icon)
 cdhandbuch/       # Corporate design assets (gitignored, local only)
 data/             # SQLite DB + uploads (gitignored, Docker volume)
@@ -68,8 +70,11 @@ docker compose up --build
 - `cdhandbuch/` is gitignored -- contains original CD assets, not needed at runtime
 - Toolbar groups: Font/Format are direct controls; Heading, Color, Motion, Insert are dropdowns
 - Slide preview auto-scales to fit container (ResizeObserver) and auto-shrinks text on overflow (useAutoFit)
+- `useAutoFit` searches for the largest scale at which the content really fits (layout is re-tried per candidate scale) and keeps the bottom padding unscaled so content never runs into the footer; slide CSS must let content overflow the slide (no clipping containers, no percentage heights) so the scaler can see it
 - Presenter annotations use offscreen canvas for non-stacking transparent marker
 - Pop-out preview syncs via BroadcastChannel
+- Every view renders slides through `SlideFrame`; do not duplicate slide markup or fit logic in pages
+- PDF export: `/print/:slug` stacks all slides of a public presentation (one per page) and sets `data-state="ready"` once every slide has settled (`useAutoFit().settled`); `scripts/export-pdf.js` waits for that and prints with Puppeteer
 - Keep-alive ping every 5 min during presentation to prevent session expiry
 - Presenter fullscreen mode (F key) hides panel, scales slide to viewport; Esc exits fullscreen first, then editor
 - useEffect dependency arrays must include all state read inside the handler (stale closure pitfall)

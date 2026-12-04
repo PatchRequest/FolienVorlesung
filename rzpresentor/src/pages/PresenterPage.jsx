@@ -4,7 +4,7 @@ import { api } from '../api/client';
 import { parsePresentation } from '../lib/slideParser';
 import Timer from '../components/presenter/Timer';
 import AnnotationCanvas from '../components/presenter/AnnotationCanvas';
-import useAutoFit from '../lib/useAutoFit';
+import SlideFrame, { SLIDE_WIDTH, SLIDE_HEIGHT } from '../components/slide/SlideFrame';
 import 'katex/dist/katex.min.css';
 
 export default function PresenterPage() {
@@ -80,13 +80,11 @@ export default function PresenterPage() {
 
   const currentSlide = slides[current];
   const nextSlide = slides[current + 1];
-  const currentHtml = getSlideHtml(currentSlide, fragmentIndex);
-  const { ref: fitRef, fitStyle } = useAutoFit([currentHtml, settings.style]);
 
   return (
     <div style={{
       width: '100vw', height: '100vh', background: fullscreen ? (settings.style === 'dark' ? '#1a1a1a' : 'white') : '#2a2a2a', color: 'white',
-      display: 'grid', gridTemplateColumns: fullscreen ? '1fr' : '1fr 350px', gap: fullscreen ? 0 : '1rem', padding: fullscreen ? 0 : '1rem',
+      display: 'grid', gridTemplateColumns: fullscreen ? 'minmax(0, 1fr)' : 'minmax(0, 1fr) 350px', gap: fullscreen ? 0 : '1rem', padding: fullscreen ? 0 : '1rem',
       overflow: 'hidden', cursor: fullscreen ? 'none' : 'default',
     }}
       onClick={fullscreen ? goNext : undefined}
@@ -94,30 +92,23 @@ export default function PresenterPage() {
     >
       {/* Current slide */}
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', position: 'relative' }}>
-        <div style={{
-          width: 960, height: 540,
-          transform: fullscreen
-            ? `scale(${Math.min(window.innerWidth / 960, window.innerHeight / 540)})`
-            : 'scale(0.85)',
-          transformOrigin: 'center center',
-          position: 'relative',
-        }}>
-          {currentSlide && (
-            <div
-              ref={fitRef}
-              className={`slide slide-style-${settings.style || 'modern'}`}
-              dangerouslySetInnerHTML={{ __html: currentHtml }}
-              style={{ borderRadius: 'var(--radius)', boxShadow: '0 4px 20px rgba(0,0,0,0.3)', ...fitStyle }}
-            />
-          )}
-          <AnnotationCanvas width={960} height={540} />
-          {(settings.pageNumbers === true || settings.pageNumbers === 'true') && (
-            <div className="slide-footer">
-              <span>{settings.footer || ''}</span>
-              <span>{current + 1} / {slides.length}</span>
-            </div>
-          )}
-        </div>
+        {currentSlide && (
+          <SlideFrame
+            html={getSlideHtml(currentSlide, fragmentIndex)}
+            settings={settings}
+            index={current}
+            total={slides.length}
+            style={{
+              transform: fullscreen
+                ? `scale(${Math.min(window.innerWidth / SLIDE_WIDTH, window.innerHeight / SLIDE_HEIGHT)})`
+                : 'scale(0.85)',
+              transformOrigin: 'center center',
+            }}
+            slideStyle={{ borderRadius: 'var(--radius)', boxShadow: '0 4px 20px rgba(0,0,0,0.3)' }}
+          >
+            <AnnotationCanvas width={SLIDE_WIDTH} height={SLIDE_HEIGHT} />
+          </SlideFrame>
+        )}
       </div>
 
       {/* Right panel (hidden in fullscreen) */}
@@ -127,11 +118,13 @@ export default function PresenterPage() {
           <div style={{ fontSize: '0.8rem', color: '#999', marginBottom: '0.5rem' }}>Next Slide</div>
           <div style={{ background: '#333', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
             {nextSlide ? (
-              <div style={{ width: 320, height: 180, position: 'relative' }}>
-                <div
-                  className={`slide slide-style-${settings.style || 'modern'}`}
-                  dangerouslySetInnerHTML={{ __html: nextSlide.html }}
-                  style={{ transform: 'scale(0.333)', transformOrigin: 'top left', width: 960, height: 540 }}
+              <div style={{ width: SLIDE_WIDTH / 3, height: SLIDE_HEIGHT / 3 }}>
+                <SlideFrame
+                  html={nextSlide.html}
+                  settings={settings}
+                  index={current + 1}
+                  total={slides.length}
+                  style={{ transform: `scale(${1 / 3})`, transformOrigin: 'top left' }}
                 />
               </div>
             ) : (

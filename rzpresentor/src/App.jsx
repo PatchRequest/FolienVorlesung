@@ -12,6 +12,7 @@ import AdminPage from './pages/AdminPage';
 import PreviewPage from './pages/PreviewPage';
 import PublicIndexPage from './pages/PublicIndexPage';
 import PublicViewPage from './pages/PublicViewPage';
+import PrintPage from './pages/PrintPage';
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
           <Route path="/register" element={<Layout><RegisterPage /></Layout>} />
           <Route path="/public" element={<PublicIndexPage />} />
           <Route path="/view/:slug" element={<PublicViewPage />} />
+          <Route path="/print/:slug" element={<PrintPage />} />
           <Route path="/" element={<ProtectedRoute><Layout><DashboardPage /></Layout></ProtectedRoute>} />
           <Route path="/edit/:id" element={<ProtectedRoute><EditorPage /></ProtectedRoute>} />
           <Route path="/present/:id" element={<ProtectedRoute><PresentPage /></ProtectedRoute>} />
